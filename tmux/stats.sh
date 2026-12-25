@@ -1,6 +1,6 @@
 #!/bin/sh
-# System stats for the tmux status bar (macOS). ASCII text; the only non-ASCII are the two emoji markers.
-# Usage: stats.sh cpu|mem|net
+# System stats for the tmux status bar (macOS). ASCII text; non-ASCII only for the emoji markers, host icon and net arrows.
+# Usage: stats.sh cpu|mem|net|icon
 # cpu/mem are colored by usage: <60 green, 60-84 yellow + warning, >=85 red + high.
 
 level() {
@@ -12,6 +12,17 @@ level() {
 }
 
 case "$1" in
+icon)
+  # Mac with a battery -> laptop; Mac without (mini/iMac/Studio) -> desktop;
+  # anything else -> server. Linux laptops are detected by a BAT* supply.
+  if [ "$(uname)" = Darwin ]; then
+    if pmset -g batt | grep -q InternalBattery; then echo "💻"; else echo "🖥️"; fi
+  elif ls /sys/class/power_supply/BAT* >/dev/null 2>&1; then
+    echo "💻"
+  else
+    echo "🗄️"
+  fi
+  ;;
 cpu)
   # 1-second sample; idle is the 3rd column of the last line.
   idle=$(iostat -c 2 -w 1 -n 0 | tail -1 | awk '{print $3}')
