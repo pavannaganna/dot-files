@@ -20,7 +20,7 @@ short_cwd="${cwd/#$home_dir/~}"
 # Get git branch (skip optional locks)
 git_branch=""
 if git -C "$cwd" rev-parse --git-dir > /dev/null 2>&1; then
-  git_branch=$(git -C "$cwd" -c core.checkStat=minimum symbolic-ref --short HEAD 2>/dev/null || git -C "$cwd" rev-parse --short HEAD 2>/dev/null)
+  git_branch=$(git -C "$cwd" -c core.checkStat=minimal symbolic-ref --short HEAD 2>/dev/null || git -C "$cwd" rev-parse --short HEAD 2>/dev/null)
 fi
 
 # Build the bira-style top line
